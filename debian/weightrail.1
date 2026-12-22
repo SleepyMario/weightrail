@@ -1,4 +1,4 @@
-.TH WEIGHTRAIL 1 "2026-10-19" "Weightrail 0.5.0" "User Commands"
+.TH WEIGHTRAIL 1 "2026-10-19" "Weightrail 0.6.0" "User Commands"
 .SH NAME
 weightrail \- record and review local weight and vital-sign measurements
 .SH SYNOPSIS
@@ -39,6 +39,12 @@ Show the numeric trend summary.
 .TP
 .BI --import " FILE"
 Import CSV data with the header date,weight_kg.
+.TP
+.BI --sport " TEXT"
+Replace today's sports note.
+.TP
+.BI --drinks " COUNT"
+Set today's total, including fractional drinks. Add both --ml (per drink) and --abv (percentage) to estimate pure alcohol.
 .TP
 .BI --db-path " PATH"
 Use a specific SQLite database path.

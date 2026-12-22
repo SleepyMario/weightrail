@@ -1,3 +1,9 @@
+weightrail (0.6.0-1) unstable; urgency=medium
+
+  * Add sports notes, drink totals and pure alcohol estimates to CLI and GTK.
+
+ -- Ashwin <ashwin@users.noreply.github.com>  Tue, 22 Dec 2026 09:45:00 +0800
+
 weightrail (0.5.0-1) UNRELEASED; urgency=medium
 
   * Add blood-pressure and heart-rate charts.

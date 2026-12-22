@@ -1,4 +1,4 @@
-# Weightrail Android preview 0.5.0
+# Weightrail Android preview 0.6.0
 
 A small native offline Android application for Android 8.0/API 26 or newer. No native libraries: compatible with ARM64 phones and x86_64 test emulators. It opens a measurement form and local recent history. Weight, blood pressure and resting heart rate are stored in the application's private SQLite database. Re-saving a date updates only supplied measurements. No desktop import, synchronization or graphs yet. Uninstalling may remove local records; export is not implemented in this initial preview.
 

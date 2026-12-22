@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 - 2026-12-22
+
+- Record daily sports notes and fractional drink totals in the CLI and GTK app.
+- Optionally enter mL per drink and ABV to estimate pure alcohol in mL and grams.
+- Keep existing records when upgrading the local SQLite database.
+
 ## 0.5.0 - 2026-11-22
 
 - Unify Linux, Windows, Docker and initial Android release versions.

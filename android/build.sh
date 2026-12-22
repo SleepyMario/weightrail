@@ -12,6 +12,6 @@ javac -source 8 -target 8 -bootclasspath "$JAR" -d build/classes src/com/sleepym
 "$TOOLS/aapt" package -f -M AndroidManifest.xml -I "$JAR" -F build/unsigned.apk
 (cd build/dex && zip -q -j ../unsigned.apk classes.dex)
 "$TOOLS/zipalign" -f 4 build/unsigned.apk build/aligned.apk
-"$TOOLS/apksigner" sign --ks "$WEIGHTRAIL_ANDROID_KEYSTORE" --ks-pass env:WEIGHTRAIL_ANDROID_STOREPASS --ks-key-alias weightrail --out build/weightrail-0.5.0-android.apk build/aligned.apk
-"$TOOLS/apksigner" verify --verbose build/weightrail-0.5.0-android.apk
-"$TOOLS/aapt" dump badging build/weightrail-0.5.0-android.apk
+"$TOOLS/apksigner" sign --ks "$WEIGHTRAIL_ANDROID_KEYSTORE" --ks-pass env:WEIGHTRAIL_ANDROID_STOREPASS --ks-key-alias weightrail --out build/weightrail-0.6.0-android.apk build/aligned.apk
+"$TOOLS/apksigner" verify --verbose build/weightrail-0.6.0-android.apk
+"$TOOLS/aapt" dump badging build/weightrail-0.6.0-android.apk

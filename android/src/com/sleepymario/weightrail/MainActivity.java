@@ -22,7 +22,7 @@ public class MainActivity extends Activity {
         column = new LinearLayout(this); column.setOrientation(LinearLayout.VERTICAL);
         int pad=(int)(20*getResources().getDisplayMetrics().density);
         column.setPadding(pad,pad,pad,pad); scroll.setFillViewport(true); scroll.addView(column); setContentView(scroll);
-        text("Weightrail",28); text("0.5.0 · Android preview",16);
+        text("Weightrail",28); text("0.6.0 · Android preview",16);
         text("Your measurements, stored on this device. Desktop records are not imported or changed.",16);
         date=field("Date (YYYY-MM-DD)",false); date.setText(LocalDate.now().toString());
         weight=field("Weight (kg)",true); systolic=field("Systolic (mmHg)",true);

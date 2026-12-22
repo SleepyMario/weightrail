@@ -92,8 +92,8 @@ scripts/build-deb.sh
 Then install the resulting artifacts:
 
 ```bash
-sudo apt install ./weightrail_0.5.0-1_all.deb \
-  ./weightrail-gui_0.5.0-1_all.deb
+sudo apt install ./weightrail_0.6.0-1_all.deb \
+  ./weightrail-gui_0.6.0-1_all.deb
 ```
 
 The base package installs `/usr/bin/weightrail`. Install the separate
@@ -141,7 +141,7 @@ and summaries remain fully functional.
 An ebuild is present at:
 
 ```text
-gentoo/app-misc/weightrail/weightrail-0.5.0.ebuild
+gentoo/app-misc/weightrail/weightrail-0.6.0.ebuild
 ```
 
 Current Gentoo status:
@@ -403,7 +403,7 @@ The Linux and Windows interfaces provide Weight, Blood pressure, and Heart rate 
 
 ## Android preview
 
-Version 0.5.0 includes a small native Android app for Android 8.0 or newer, with local measurement entry and recent history. Desktop synchronization and Android charts are not yet implemented. See [android/README.md](android/README.md).
+The Android preview includes a small native Android app for Android 8.0 or newer, with local measurement entry and recent history. Desktop synchronization and Android charts are not yet implemented. See [android/README.md](android/README.md).
 
 ### Sports and alcohol intake
 

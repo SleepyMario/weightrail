@@ -236,7 +236,7 @@ def test_version_output(capsys):
 
     captured = capsys.readouterr()
     assert exit_code == 0
-    assert captured.out == "weightrail 0.5.0\n"
+    assert captured.out == "weightrail 0.6.0\n"
     assert captured.err == ""
 
 
