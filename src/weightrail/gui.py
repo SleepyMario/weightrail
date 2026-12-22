@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from .activities import SPORTS_STATUS, intake_text, parse_details, parse_drinks
+from .db import activity_history, save_drinks, save_sport
+
 import argparse
 import sys
 from collections.abc import Sequence
@@ -237,6 +240,40 @@ class WeightrailWindow:
         add_style_classes(self.vitals_status_label, "status-label")
         vitals_card.pack_start(self.vitals_status_label, False, False, 0)
 
+        activities = Gtk.Box(spacing=12, homogeneous=True)
+        root.pack_start(activities, False, False, 0)
+        sports = self.create_card("Sports", SPORTS_STATUS)
+        activities.pack_start(sports, True, True, 0)
+        self.sport_entry = Gtk.Entry(placeholder_text="Activity and distance")
+        self.sport_entry.connect("activate", self.record_sport)
+        sports.pack_start(self.sport_entry, False, False, 0)
+        button = Gtk.Button(label="Save today’s activity")
+        button.connect("clicked", self.record_sport)
+        sports.pack_start(button, False, False, 0)
+        self.sport_status = Gtk.Label(xalign=0, wrap=True)
+        sports.pack_start(self.sport_status, False, False, 0)
+        alcohol = self.create_card("Alcohol intake", "Replace today’s total in drinks")
+        activities.pack_start(alcohol, True, True, 0)
+        row = Gtk.Box(spacing=8)
+        alcohol.pack_start(row, False, False, 0)
+        self.drinks_entry = Gtk.Entry()
+        self.drinks_entry.set_placeholder_text("e.g. 1.5")
+        self.drinks_entry.set_input_purpose(Gtk.InputPurpose.NUMBER)
+        self.drinks_entry.connect("activate", self.record_drinks)
+        row.pack_start(self.drinks_entry, True, True, 0)
+        details = Gtk.Box(spacing=8)
+        alcohol.pack_start(details, False, False, 0)
+        self.ml_entry = Gtk.Entry(placeholder_text="mL per drink", width_chars=12)
+        self.abv_entry = Gtk.Entry(placeholder_text="ABV %", width_chars=8)
+        for field in (self.ml_entry, self.abv_entry):
+            field.connect("activate", self.record_drinks)
+            details.pack_start(field, True, True, 0)
+        save = Gtk.Button(label="Save total")
+        save.connect("clicked", self.record_drinks)
+        row.pack_start(save, False, False, 0)
+        self.drinks_status = Gtk.Label(xalign=0, wrap=True)
+        alcohol.pack_start(self.drinks_status, False, False, 0)
+
         stats_card = self.create_card("At a glance")
         root.pack_start(stats_card, False, False, 0)
         self.stats_grid = Gtk.Grid(column_spacing=28, row_spacing=10)
@@ -432,11 +469,47 @@ class WeightrailWindow:
         except (DatabaseError, ValueError) as exc:
             self.vitals_status_label.set_text(f"Error: {exc}")
 
+    def record_sport(self, _widget):
+        try:
+            with connect(self.db_path) as connection:
+                save_sport(connection, taipei_today().isoformat(), self.sport_entry.get_text())
+        except (ValueError, DatabaseError) as exc:
+            self.sport_status.set_text(str(exc))
+            return
+        self.sport_entry.set_text("")
+        self.refresh()
+
+    def record_drinks(self, _widget) -> None:
+        try:
+            ml, abv = parse_details(self.ml_entry.get_text(), self.abv_entry.get_text())
+            drinks = parse_drinks(self.drinks_entry.get_text())
+            with connect(self.db_path) as connection:
+                save_drinks(connection, taipei_today().isoformat(), drinks, ml, abv)
+        except (ValueError, DatabaseError) as exc:
+            self.drinks_status.set_text(str(exc))
+            return
+        self.ml_entry.set_text("")
+        self.abv_entry.set_text("")
+        self.drinks_entry.set_text("")
+        self.refresh()
+
     def refresh(self) -> None:
         try:
             with connect(self.db_path) as connection:
                 entries = list_weights(connection)
                 vital_entries = list_vitals(connection)
+                today = taipei_today().isoformat()
+                drinks, sports = {}, {}
+                for day, count, ml, abv, sport in activity_history(connection):
+                    if count is not None:
+                        drinks[day] = intake_text(count, ml, abv)
+                    if sport:
+                        sports[day] = sport
+                for label, data in ((self.drinks_status, drinks), (self.sport_status, sports)):
+                    lines = ["Today: " + data.pop(today, "No entry")]
+                    for day in list(data)[:2]:
+                        lines.append(f"{day}: {data[day]}")
+                    label.set_text("\n".join(lines))
         except DatabaseError as exc:
             self.status_label.set_text(f"Error: {exc}")
             entries = []

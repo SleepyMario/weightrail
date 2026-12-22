@@ -162,6 +162,7 @@ def test_refresh_reuses_one_loaded_entry_list(monkeypatch, tmp_path):
 
     monkeypatch.setattr(gui, "list_weights", fake_list_weights)
     monkeypatch.setattr(gui, "list_vitals", lambda _connection: [])
+    monkeypatch.setattr(gui, "activity_history", lambda _connection: [])
     monkeypatch.setattr(gui, "calculate_stats", lambda values: ("stats", values))
 
     class StatusLabel:
@@ -175,6 +176,8 @@ def test_refresh_reuses_one_loaded_entry_list(monkeypatch, tmp_path):
         vital_charts = []
         db_path = tmp_path / "weights.sqlite"
         status_label = StatusLabel()
+        drinks_status = StatusLabel()
+        sport_status = StatusLabel()
 
         def refresh_stats(self, stats):
             refreshed.append(("stats", stats))

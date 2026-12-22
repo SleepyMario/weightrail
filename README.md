@@ -404,3 +404,18 @@ The Linux and Windows interfaces provide Weight, Blood pressure, and Heart rate 
 ## Android preview
 
 Version 0.5.0 includes a small native Android app for Android 8.0 or newer, with local measurement entry and recent history. Desktop synchronization and Android charts are not yet implemented. See [android/README.md](android/README.md).
+
+### Sports and alcohol intake
+
+Use `weightrail --sport "running, 5 km"` to replace today’s manual sports note. Run `weightrail --sports`
+to check its status. No GPS data is collected yet.
+
+Use **Alcohol intake** in the GTK app or `weightrail --drinks 1.5` to set the
+daily total for today in Taipei. Saving again replaces that day's total.
+Enter 0 for no drinks. Unrecorded days stay blank. Use `weightrail --show`
+to review recorded totals.
+
+Add both optional fields with `weightrail --drinks 2 --ml 330 --abv 5`.
+The daily total assumes equal servings. Pure alcohol in mL is the drink count
+times mL per drink times ABV divided by 100. Estimated grams use 0.789 g/mL.
+Saving a count alone clears the volume and ABV for that day.

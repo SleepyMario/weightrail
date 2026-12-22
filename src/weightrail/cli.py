@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from .activities import SPORTS_STATUS, intake_text, parse_details, parse_drinks
+from .db import activity_history, save_drinks, save_sport
+
 import argparse
 import sys
 from collections.abc import Callable
@@ -53,6 +56,19 @@ def main(argv: list[str] | None = None, today_provider: Callable[[], date] | Non
                 "--systolic, --diastolic, and --resting-heart-rate must be used together"
             )
 
+        drinks = parse_drinks(args.drinks) if args.drinks is not None else None
+        ml, abv = parse_details(args.ml, args.abv)
+        if ml is not None and drinks is None:
+            raise ValueError("Include --drinks with --ml and --abv")
+        if args.sport is not None and not args.sport.strip():
+            raise ValueError("Enter an activity.")
+        if args.sports:
+            print(f"Sports — {SPORTS_STATUS}")
+        if args.sports and not any((
+            args.sport, args.show, args.weight, args.import_path, args.summary, args.stats,
+            args.drinks is not None, *vital_values,
+        )):
+            return 0
         db_path = Path(args.db_path).expanduser()
         if db_path == DEFAULT_DB_PATH and migrate_legacy_database():
             print(
@@ -91,8 +107,25 @@ def main(argv: list[str] | None = None, today_provider: Callable[[], date] | Non
                     f"{heart_rate} bpm for {today}."
                 )
 
+            if drinks is not None:
+                day = (today_provider or taipei_today)().isoformat()
+                save_drinks(connection, day, drinks, ml, abv)
+            if args.sport:
+                day = (today_provider or taipei_today)().isoformat()
+                save_sport(connection, day, args.sport)
+            history = activity_history(connection) if args.show else []
             entries = list_weights(connection)
             vital_entries = list_vitals(connection)
+
+        if drinks is not None:
+            print(f"Alcohol intake for {day}: {intake_text(drinks, ml, abv)}")
+        if args.sport:
+            print(f"Sports for {day}: {args.sport}")
+        for day, count, volume, strength, sport in history:
+            if count is not None:
+                print(f"{day}  Alcohol intake: {intake_text(count, volume, strength)}")
+            if sport:
+                print(f"{day}  Sports: {sport}")
 
         if stats_requested:
             print(format_stats(calculate_stats(entries)))
@@ -123,7 +156,8 @@ def main(argv: list[str] | None = None, today_provider: Callable[[], date] | Non
             print(format_summary(calculate_trend(entries)))
             return 0
 
-        parser.print_help()
+        if drinks is None and not args.sport:
+            parser.print_help()
         return 0
     except (DatabaseError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
@@ -146,6 +180,11 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="?",
         help="weight in kilograms for today's Asia/Taipei date, or 'stats'/'graph'",
     )
+    parser.add_argument("--ml", help="volume per drink in millilitres")
+    parser.add_argument("--abv", help="alcohol percentage by volume")
+    parser.add_argument("--sport", help="set today's activity, e.g. 'biking, 21 km'")
+    parser.add_argument("--sports", action="store_true", help=SPORTS_STATUS)
+    parser.add_argument("--drinks", "--alcohol-intake", help="set today's total drinks, e.g. 1.5")
     parser.add_argument("--show", action="store_true", help="show recorded rows, terminal graph, and trend summary")
     parser.add_argument("--summary", action="store_true", help="show only the numeric trend summary")
     parser.add_argument("--stats", action="store_true", help="show basic weight statistics")

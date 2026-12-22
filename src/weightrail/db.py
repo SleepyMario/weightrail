@@ -105,6 +105,16 @@ def connect(db_path: Path) -> sqlite3.Connection:
             )
             """
         )
+        connection.execute(
+            "CREATE TABLE IF NOT EXISTS alcohol_intake ("
+            "date TEXT PRIMARY KEY, drinks REAL NOT NULL CHECK(drinks >= 0))"
+        )
+        columns = {r[1] for r in connection.execute("PRAGMA table_info(alcohol_intake)")}
+        if "ml_per_drink" not in columns:
+            connection.execute("ALTER TABLE alcohol_intake ADD COLUMN ml_per_drink REAL CHECK(ml_per_drink > 0)")
+        if "abv" not in columns:
+            connection.execute("ALTER TABLE alcohol_intake ADD COLUMN abv REAL CHECK(abv BETWEEN 0 AND 100)")
+        connection.execute("CREATE TABLE IF NOT EXISTS sports (date TEXT PRIMARY KEY, activity TEXT NOT NULL)")
         connection.commit()
         return connection
     except sqlite3.Error as exc:
@@ -291,3 +301,49 @@ def validate_vitals(
 
 def is_blank_row(row: dict[str, str | None]) -> bool:
     return all(value is None or value.strip() == "" for value in row.values())
+
+
+def save_drinks(connection, day: str, drinks: float, ml=None, abv=None) -> None:
+    try:
+        connection.execute(
+            "INSERT INTO alcohol_intake(date, drinks, ml_per_drink, abv) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(date) DO UPDATE SET drinks=excluded.drinks, "
+            "ml_per_drink=excluded.ml_per_drink, abv=excluded.abv",
+            (day, drinks, ml, abv),
+        )
+    except sqlite3.Error as exc:
+        raise DatabaseError(f"Unable to record drinks: {exc}") from exc
+
+
+def list_drinks(connection):
+    try:
+        return connection.execute(
+            "SELECT date, drinks FROM alcohol_intake ORDER BY date DESC"
+        ).fetchall()
+    except sqlite3.Error as exc:
+        raise DatabaseError(f"Unable to read drinks: {exc}") from exc
+
+
+def save_sport(connection, day, activity):
+    if not activity.strip():
+        raise ValueError("Enter an activity.")
+    try:
+        connection.execute(
+            "INSERT INTO sports(date, activity) VALUES (?, ?) "
+            "ON CONFLICT(date) DO UPDATE SET activity=excluded.activity",
+            (day, activity.strip()),
+        )
+    except sqlite3.Error as exc:
+        raise DatabaseError(str(exc)) from exc
+
+
+def activity_history(connection):
+    try:
+        return connection.execute("""
+            SELECT date, drinks, ml_per_drink, abv, activity
+            FROM (SELECT date FROM alcohol_intake UNION SELECT date FROM sports)
+            LEFT JOIN alcohol_intake USING(date) LEFT JOIN sports USING(date)
+            ORDER BY date DESC
+        """).fetchall()
+    except sqlite3.Error as exc:
+        raise DatabaseError(str(exc)) from exc
